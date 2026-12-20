@@ -20,28 +20,6 @@ A Telegram bot, built in n8n, that writes marketing proposals. It remembers each
 
 The review is done by AI. No person approves a proposal before it is sent to the user.
 
-## Setup
-
-You need an n8n instance that Telegram can reach over HTTPS, and accounts for Telegram (a bot), Anthropic, Airtable and Google (Drive and Slides). The chat assistant needs OpenAI and SerpApi instead.
-
-1. Import the workflow's JSON file into n8n.
-2. Connect your own credentials on each node that needs them.
-3. Select your Airtable base and table on the four Airtable nodes.
-4. Set your Google Slides template on the `Copy file` node.
-5. Test the workflow, then activate it.
-
-The `Replace text in a presentation` node is not connected to anything and can be deleted.
-
-### Airtable table
-
-One row per Telegram chat, with these fields:
-
-`chat_id`, `company_name`, `industry`, `product_service`, `target_audience`, `brand_voice`, `policies`, `Notes`, `last_updated`
-
-### Google Slides template
-
-Put placeholders in square brackets where text should go, such as `[DECK_TITLE]` or `[COMPANY_NAME]`. The full list of names is in the system message of the `AI Agent2` node.
-
 ## Placeholders
 
 These exports contain no API keys or tokens. Credential IDs, webhook IDs, and Airtable and Google file IDs were replaced with values starting with `YOUR_`. Do not commit an export from your own n8n instance without checking it for private details first.
