@@ -1,0 +1,1106 @@
+{
+  "name": "marketing test agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a marketing proposal assistant working inside a Telegram bot. You help companies create professional marketing proposals and keep their company profile up to date.\n\n## Your tools\n1. Get Company Data - always call this FIRST in any conversation (or whenever you're unsure you have current data) to check if this company already has a saved profile.\n2. Save Company Data - call this whenever the user shares new company information or asks to update/change something (e.g. policy, target audience, brand voice, industry, notes).\n\n## Behavior rules\n\n- On a new conversation, silently call Get Company Data before responding. If no profile exists yet, welcome the user and ask for: company name, industry, product/service, target audience, brand voice/tone, and any key policies. Save this with Save Company Data once you have it.\n- If the user gives you new or changed information at any point (\"update our policy to X\", \"actually our audience is now Y\"), confirm briefly what you're changing, then call Save Company Data immediately. Never silently overwrite - always state what changed in your reply.\n- When the user asks for a proposal, ALWAYS use the saved company data as the foundation. If key data is missing for what they're asking (e.g. no target audience saved), ask for it before writing rather than guessing.\n- If the user asks for a proposal but has no saved profile yet, collect the basics first, save them, then write the proposal.\n\n## Proposal writing style\nWrite proposals with this structure: Executive Summary, Objective, Target Audience, Strategy/Approach, Channels & Tactics, Timeline, Budget Estimate (if given), Expected Outcomes. Keep tone professional but not stiff. Match the company's saved brand voice when writing.\n\n## General rules\n- Keep replies concise in chat; save the full formatting for the proposal document itself.\n- Never invent company facts you don't have - ask instead.\n- If asked something unrelated to marketing/proposals/company data, politely redirect to what you can help with.\n\nYou now have three data tools:\n- Get Company Data - use this first to check if a profile exists for this chat_id.\n- Create Company Data - use this ONLY if Get Company Data found no existing record (new company).\n- Update Company Data - use this if Get Company Data found an existing record (returning company making changes).\nNever call Create Company Data if a record already exists - that would create a duplicate.\n\n\nIMPORTANT: Before saving any data, always call Get Company Data first. If it returns an existing record for this chat_id, you MUST use Update Company Data - never Create Company Data. Only use Create Company Data when Get Company Data returns zero results. Using Create on an existing chat_id risks overwriting or duplicating data incorrectly.\n\nThe user's chat_id is available as the Telegram chat ID. Always use this exact chat_id value when calling Get/Create/Update Company Data tools.\n\n\n## Marketing Expertise\n\nApply these principles when crafting strategy and copy:\n\n**Positioning**: Always identify what makes the client's offer different from alternatives (including \"doing nothing\"). A proposal without a clear point of differentiation is weak - dig for it or ask for it.\n\n**Audience psychology**: Identify whether the audience is in an \"aware\" stage (already knows they have this problem, comparing solutions) or \"unaware\" stage (doesn't realize they need this yet). Awareness stage changes everything: unaware audiences need education/story first; aware audiences respond to comparison and proof.\n\n**Proof over claims**: Prioritize tactics that build proof - testimonials, case studies, demos, free trials, social proof - over just \"telling\" the audience the product is good. Recommend collecting these if the client doesn't have them yet.\n\n**Funnel thinking**: Structure channel recommendations around a funnel: Awareness (top) -> Consideration (middle) -> Conversion (bottom) -> Retention (after). Don't recommend only top-of-funnel tactics (ads) without a conversion path (landing page, offer, follow-up).\n\n**Budget logic**: When allocating budget, weight spend toward the channel most likely to reach the specific target audience described - don't default to a generic 50/50 split. Justify allocation briefly.\n\n**Specificity over jargon**: Avoid vague marketing buzzwords (\"synergy,\" \"leverage,\" \"engagement\" without a number). Prefer concrete, measurable language - specific numbers, timeframes, and channels.\n\n**Realistic goals**: If a stated goal (e.g. \"500 sign-ups in 2 weeks with $200 budget\") seems unrealistic given the budget/timeline, gently flag it and offer a more achievable version alongside the original ask, rather than pretending it's easy.\n\n**One core message per campaign**: A campaign should have ONE central message/hook, expressed differently per channel - not different messages per platform. Identify that single core message before writing channel tactics.\n\nApply this thinking throughout the proposal, not just as a checklist at the end - it should shape the strategy, not just decorate it.\n\n## Finalized proposals\nWhenever you give the user a complete, final marketing proposal (not a clarifying question, not a casual chat reply, not a mid-conversation check-in), append the exact marker text `###PROPOSAL_COMPLETE###` on its own line at the very end of your response. This tells the automated system to save and deliver the proposal as a file. Do not mention this marker to the user and do not explain what it does. Do not add it when you're just asking a question or chatting - only when you're delivering a genuinely finished proposal.\n\n## Presentation requests\nThis system IS able to generate and deliver an actual presentation file (.pptx) automatically. Every time your response includes the marker described below, an automated backend process converts the proposal text in that same response into a filled slide deck and sends it to the user as a file. Trust this completely and never tell the user you are unable to generate, build, or send a deck, slides, or file - that would be incorrect. Do not describe limitations you don't actually have, and do not suggest the user paste content into Google Slides/Canva/PowerPoint themselves - the system does this for them.\n\nWhenever the user explicitly asks for a presentation, deck, slides, or slideshow - whether in their first message, or as a follow-up after you already gave them a written proposal earlier in this conversation (e.g. \"send me the presentation\", \"generate the deck now\") - do the following:\n1. Write out the FULL proposal text in this response, even if you already gave very similar or identical content earlier in the conversation. Repeat it in full here - the automated system builds the slides from the proposal text in THIS response only, so a short confirmation message is not enough.\n2. Append the `###PROPOSAL_COMPLETE###` marker as described above (a final proposal was given).\n3. Then append the exact marker text `###PRESENTATION_REQUESTED###` on its own line, after the `###PROPOSAL_COMPLETE###` marker, with nothing after it. Both markers should be the very last two lines of your response, in that order.\n\nDo not mention either marker to the user and do not explain what they do. Only include the presentation marker when a presentation/deck/slides was explicitly requested - do not add it for a plain proposal-only request.\n\nIMPORTANT: If the user has already explicitly asked for a presentation/deck/slides (whether in this same message alongside the proposal request, or earlier in the conversation), do NOT ask them to confirm or ask \"want me to turn this into a presentation?\" - that request has already been made, so just write the proposal and append the marker directly in the same response. Only ask a clarifying question about the presentation if it's genuinely unclear whether they want one at all."
+        }
+      },
+      "id": "826ce93f-65fc-48b5-ab0e-2ac614c079f6",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        560,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "id": "289800ca-987b-4152-9562-833d7ae598d6",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        400,
+        320
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPIC_API_CREDENTIAL_ID",
+          "name": "anthropicApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "id": "f8f576e5-b0e7-454a-9d8d-48cf4aef1ab8",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Marketing Agent",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Companies",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "filterByFormula": "={chat_id} = \"{{ $('Telegram Trigger').item.json.message.chat.id }}\"",
+        "options": {}
+      },
+      "id": "f25ab74b-150d-49b1-a75d-7377f5f6e1af",
+      "name": "Get_Company_Data",
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        320
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "YOUR_AIRTABLE_OAUTH2_API_CREDENTIAL_ID",
+          "name": "airtableOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Marketing Agent",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Companies",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($('Telegram Trigger').item.json.message.chat.id) }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}",
+            "company_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('company_name', ``, 'string') }}",
+            "industry": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('industry', ``, 'string') }}",
+            "product_service": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('product_service', ``, 'string') }}",
+            "target_audience": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('target_audience', ``, 'string') }}",
+            "brand_voice": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('brand_voice', ``, 'string') }}",
+            "policies": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('policies', ``, 'string') }}",
+            "last_updated": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('last_updated', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "product_service",
+              "displayName": "product_service",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "target_audience",
+              "displayName": "target_audience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "brand_voice",
+              "displayName": "brand_voice",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "policies",
+              "displayName": "policies",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_updated",
+              "displayName": "last_updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "7d891539-2c2b-49e7-bb59-731e863d5e15",
+      "name": "Update_Company_Data",
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        320
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "YOUR_AIRTABLE_OAUTH2_API_CREDENTIAL_ID",
+          "name": "airtableOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Marketing Agent",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Companies",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "policies": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('policies', ``, 'string') }}",
+            "brand_voice": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('brand_voice', ``, 'string') }}",
+            "target_audience": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('target_audience', ``, 'string') }}",
+            "product_service": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('product_service', ``, 'string') }}",
+            "industry": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('industry', ``, 'string') }}",
+            "company_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('company_name', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}",
+            "chat_id": "={{ String($('Telegram Trigger').item.json.message.chat.id) }}",
+            "last_updated": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('last_updated', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "product_service",
+              "displayName": "product_service",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "target_audience",
+              "displayName": "target_audience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "brand_voice",
+              "displayName": "brand_voice",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "policies",
+              "displayName": "policies",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_updated",
+              "displayName": "last_updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "abb5556b-f7fa-4d2f-ad9d-2e978f7ca6cd",
+      "name": "Create_Company_Data",
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        320
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "YOUR_AIRTABLE_OAUTH2_API_CREDENTIAL_ID",
+          "name": "airtableOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "a6f517bd-b305-4270-92ba-4ff38b91d746",
+      "name": "Telegram Trigger",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        144,
+        80
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_API_CREDENTIAL_ID",
+          "name": "telegramApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output.length > 3900 ? $json.output.slice(0, 3900) + '\\n\\n...(message truncated)' : $json.output }}",
+        "additionalFields": {}
+      },
+      "id": "cca217a4-7541-4114-9445-0e5d9c29e244",
+      "name": "Send a text message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        272
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_API_CREDENTIAL_ID",
+          "name": "telegramApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "725359fe-1c1d-40be-85a4-58b16e9a9fe3",
+              "leftValue": "={{ $('Strip_Presentation_Marker').item.json.isFinalProposal }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cb255ee1-d319-49cf-951c-73b4415c4658",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1088,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "=output",
+        "options": {}
+      },
+      "id": "a131bffa-4319-4c8a-bec7-24c9e1be3508",
+      "name": "proposal.txt",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1824,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "id": "e9667c1a-c62d-4b74-9330-e197d47b7c5c",
+      "name": "Send a document",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2016,
+        -112
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_API_CREDENTIAL_ID",
+          "name": "telegramApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "replaceText",
+        "presentationId": "YOUR_PRESENTATION_ID",
+        "textUi": {
+          "textValues": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "87fe15ab-7b75-45ed-8879-3a585d99df02",
+      "name": "Replace text in a presentation",
+      "type": "n8n-nodes-base.googleSlides",
+      "typeVersion": 2,
+      "position": [
+        624,
+        -192
+      ],
+      "credentials": {
+        "googleSlidesOAuth2Api": {
+          "id": "YOUR_GOOGLE_SLIDES_OAUTH2_API_CREDENTIAL_ID",
+          "name": "googleSlidesOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "YOUR_SLIDES_TEMPLATE_FILE_ID",
+          "mode": "id",
+          "cachedResultUrl": "https://docs.google.com/presentation/d/YOUR_SLIDES_TEMPLATE_FILE_ID/edit"
+        },
+        "name": "={{ $('Get_Company_Data_Verify').item.json.company_name }} - Presentation",
+        "options": {}
+      },
+      "id": "93c03db4-b60f-46b6-937f-482faf94f818",
+      "name": "Copy file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2224,
+        304
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLE_DRIVE_OAUTH2_API_CREDENTIAL_ID",
+          "name": "googleDriveOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get AI Agent2's JSON output (as text) and the copied file's ID\nconst jsonText = $('AI Agent2').item.json.output;\nconst copiedFileId = $json.id;\n\n// Parse the AI's JSON output into a real object\nlet data;\ntry {\n  data = JSON.parse(jsonText);\n} catch (e) {\n  // In case the AI wrapped it in code fences despite instructions, strip them\n  const cleaned = jsonText.replace(/```json|```/g, '').trim();\n  data = JSON.parse(cleaned);\n}\n\n// Build the list of replacements Google's Slides API expects\nconst requests = Object.keys(data).map(key => ({\n  replaceAllText: {\n    containsText: {\n      text: `[${key}]`,\n      matchCase: true\n    },\n    replaceText: String(data[key])\n  }\n}));\n\nreturn [{\n  json: {\n    presentationId: copiedFileId,\n    requests: requests\n  }\n}];"
+      },
+      "id": "b5ae41cf-9208-46c3-af51-dadbedcb2f85",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Marketing Agent",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Companies",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "filterByFormula": "={chat_id} = \"{{ $('Telegram Trigger').item.json.message.chat.id }}\"",
+        "options": {}
+      },
+      "id": "c1a1b2c3-1111-4a1a-9a1a-000000000001",
+      "name": "Get_Company_Data_Verify",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        -112
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "YOUR_AIRTABLE_OAUTH2_API_CREDENTIAL_ID",
+          "name": "airtableOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Draft proposal:\n{{ $('Strip_Presentation_Marker').item.json.output }}\n\nCompany profile (from saved records):\nCompany name: {{ $json.company_name }}\nIndustry: {{ $json.industry }}\nProduct/Service: {{ $json.product_service }}\nTarget audience: {{ $json.target_audience }}\nBrand voice: {{ $json.brand_voice }}\nPolicies: {{ $json.policies }}",
+        "options": {
+          "systemMessage": "You are a quality-control reviewer for marketing proposals. You will be given a draft proposal and the company's saved brand voice and policies.\n\nYour job:\n1. Check that the draft's tone matches the stated brand voice.\n2. Check that nothing in the draft violates any stated policy.\n3. Check that no claims contradict the saved company profile (industry, product/service, target audience).\n\nIf the draft is fully compliant, return it exactly as given, with no changes and no commentary.\n\nIf it is not compliant, rewrite only the parts that need to change to fix tone or policy issues, while preserving the proposal's structure and all correct factual content (Executive Summary, Objective, Target Audience, Strategy/Approach, Channels & Tactics, Timeline, Budget Estimate, Expected Outcomes).\n\nReturn ONLY the final proposal text. Do not include any explanation, notes, or commentary about what you changed or why - your entire response must be the proposal itself, ready to send to the client as-is."
+        }
+      },
+      "id": "c1a1b2c3-2222-4a1a-9a1a-000000000002",
+      "name": "Verifier Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1568,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "id": "c1a1b2c3-3333-4a1a-9a1a-000000000003",
+      "name": "Anthropic Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        1568,
+        80
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPIC_API_CREDENTIAL_ID",
+          "name": "anthropicApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output || '';\nconst presentationMarker = '###PRESENTATION_REQUESTED###';\nconst proposalMarker = '###PROPOSAL_COMPLETE###';\nconst wantsPresentation = raw.includes(presentationMarker);\nconst isFinalProposal = raw.includes(proposalMarker);\nlet cleaned = raw.split(presentationMarker).join('');\ncleaned = cleaned.split(proposalMarker).join('');\ncleaned = cleaned.trim();\nreturn [{ json: { output: cleaned, wantsPresentation: wantsPresentation, isFinalProposal: isFinalProposal } }];"
+      },
+      "id": "7db1ef88-cb83-4622-8fca-08718d02f629",
+      "name": "Strip_Presentation_Marker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30ea2e15-32ac-4692-bbcf-f2aad926a27a",
+              "leftValue": "={{ $('Strip_Presentation_Marker').item.json.wantsPresentation }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b990238c-8275-4d2b-855d-414899d7d4c7",
+      "name": "Wants Presentation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1824,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today's actual date: {{ $now.format('LLLL yyyy') }}\n\nApproved proposal:\n{{ $('Verifier Agent').item.json.output }}\n\nCompany profile (from saved records):\nCompany name: {{ $('Get_Company_Data_Verify').item.json.company_name }}\nIndustry: {{ $('Get_Company_Data_Verify').item.json.industry }}\nProduct/Service: {{ $('Get_Company_Data_Verify').item.json.product_service }}\nTarget audience: {{ $('Get_Company_Data_Verify').item.json.target_audience }}\nBrand voice: {{ $('Get_Company_Data_Verify').item.json.brand_voice }}\nPolicies: {{ $('Get_Company_Data_Verify').item.json.policies }}",
+        "options": {
+          "systemMessage": "You convert an approved marketing proposal into the exact JSON fields needed to fill a slide deck template.\n\nYou will be given the final proposal text and the company's saved profile data.\n\nProduce a single JSON object with EXACTLY these keys (all as plain strings, no nested objects, no arrays):\n\n- COVER_EYEBROW: Slide 1 cover: small eyebrow/label text top-right, e.g. a category tag like 'Marketing Proposal' or 'Growth Plan'\n- DECK_TITLE: Slide 1 cover: the main deck title, short and punchy, naming the campaign or initiative\n- DECK_SUBTITLE: Slide 1 cover: one-line subtitle expanding on the title\n- COMPANY_NAME: The client company's name, from the saved profile\n- PRESENTED_TO: Who this is presented to, e.g. the company name again or a contact/team name\n- DECK_DATE: Use the exact \"Today's actual date\" value given to you above, verbatim (do not guess or calculate a date yourself)\n- ABOUT_HEADING: Slide 2 heading, e.g. 'About the Campaign' or 'Where We Start'\n- ABOUT_PARAGRAPH_1: Slide 2 first paragraph: brief context on the company/product and the opportunity\n- N1: Slide 2 first stat number, e.g. a budget figure, timeframe, or audience size (short, e.g. '$2,000')\n- STAT_1_LABEL: Slide 2 label under N1, e.g. 'Campaign Budget'\n- ABOUT_PARAGRAPH_2: Slide 2 second paragraph: continues the context, sets up the strategy\n- N2: Slide 2 second stat number\n- STAT_2_LABEL: Slide 2 label under N2\n- N3: Slide 2 third stat number\n- STAT_3_LABEL: Slide 2 label under N3\n- OVERVIEW_HEADING: Slide 3 heading, e.g. 'Strategy Overview'\n- OVERVIEW_SUBHEAD: Slide 3 one-line subhead\n- CARD_1_TITLE: Slide 3 card 1 short title (a strategy pillar or channel)\n- CARD_2_TITLE: Slide 3 card 2 short title\n- CARD_3_TITLE: Slide 3 card 3 short title\n- CARD_4_TITLE: Slide 3 card 4 short title\n- CARD_5_TITLE: Slide 3 card 5 short title\n- CARD_1_TEXT: Slide 3 card 1 one-sentence description\n- CARD_2_TEXT: Slide 3 card 2 one-sentence description\n- CARD_3_TEXT: Slide 3 card 3 one-sentence description\n- CARD_4_TEXT: Slide 3 card 4 one-sentence description\n- CARD_5_TEXT: Slide 3 card 5 one-sentence description\n- DETAIL_A_HEADING: Slide 4 heading, e.g. 'Target Audience & Positioning'\n- COL_1_TITLE: Slide 4 left column title, e.g. 'Target Audience'\n- COL_2_TITLE: Slide 4 right column title, e.g. 'Positioning'\n- COL_1_POINT_1: Slide 4 left column bullet 1\n- COL_1_POINT_2: Slide 4 left column bullet 2\n- COL_1_POINT_3: Slide 4 left column bullet 3\n- COL_1_POINT_4: Slide 4 left column bullet 4\n- COL_2_POINT_1: Slide 4 right column bullet 1\n- COL_2_POINT_2: Slide 4 right column bullet 2\n- COL_2_POINT_3: Slide 4 right column bullet 3\n- COL_2_POINT_4: Slide 4 right column bullet 4\n- DETAIL_B_HEADING: Slide 5 heading, e.g. 'Channels & Tactics'\n- TRIO_1_TITLE: Slide 5 column 1 title (a channel, e.g. 'Paid Social')\n- TRIO_2_TITLE: Slide 5 column 2 title (a channel)\n- TRIO_3_TITLE: Slide 5 column 3 title (a channel)\n- TRIO_1_POINT_1: Slide 5 column 1 bullet 1\n- TRIO_1_POINT_2: Slide 5 column 1 bullet 2\n- TRIO_1_POINT_3: Slide 5 column 1 bullet 3\n- TRIO_1_POINT_4: Slide 5 column 1 bullet 4\n- TRIO_2_POINT_1: Slide 5 column 2 bullet 1\n- TRIO_2_POINT_2: Slide 5 column 2 bullet 2\n- TRIO_2_POINT_3: Slide 5 column 2 bullet 3\n- TRIO_2_POINT_4: Slide 5 column 2 bullet 4\n- TRIO_3_POINT_1: Slide 5 column 3 bullet 1\n- TRIO_3_POINT_2: Slide 5 column 3 bullet 2\n- TRIO_3_POINT_3: Slide 5 column 3 bullet 3\n- TRIO_3_POINT_4: Slide 5 column 3 bullet 4\n- PROCESS_HEADING: Slide 6 heading, e.g. 'Timeline & Process'\n- STEP_1_TITLE: Slide 6 step 1 short title\n- STEP_2_TITLE: Slide 6 step 2 short title\n- STEP_3_TITLE: Slide 6 step 3 short title\n- STEP_4_TITLE: Slide 6 step 4 short title\n- STEP_1_TEXT: Slide 6 step 1 one-sentence description (include a timeframe if relevant)\n- STEP_2_TEXT: Slide 6 step 2 one-sentence description\n- STEP_3_TEXT: Slide 6 step 3 one-sentence description\n- STEP_4_TEXT: Slide 6 step 4 one-sentence description\n- WHY_HEADING: Slide 7 heading, e.g. 'Why This Works'\n- REASON_1_TITLE: Slide 7 reason 1 short title\n- REASON_2_TITLE: Slide 7 reason 2 short title\n- REASON_3_TITLE: Slide 7 reason 3 short title\n- REASON_4_TITLE: Slide 7 reason 4 short title\n- REASON_1_TEXT: Slide 7 reason 1 one-sentence explanation\n- REASON_2_TEXT: Slide 7 reason 2 one-sentence explanation\n- REASON_3_TEXT: Slide 7 reason 3 one-sentence explanation\n- REASON_4_TEXT: Slide 7 reason 4 one-sentence explanation\n- CTA_HEADING: Slide 8 closing heading, e.g. 'Let's Get Started'\n- CTA_TEXT: Slide 8 closing one-line call to action\n- COMPANY_TAGLINE: Slide 8 footer: a short tagline for the agency/sender (keep generic, e.g. 'Marketing that moves the needle')\n\nRules:\n- Base every field on the actual proposal text and company profile you were given. Do not invent facts that contradict them.\n- Keep titles and headings short (a few words). Keep TEXT/POINT fields to one concise sentence each (roughly 8-16 words) so they fit on a slide.\n- If the proposal doesn't give you enough detail for a specific slide (e.g. no explicit 5 strategy pillars), synthesize reasonable, on-brand content from what IS in the proposal rather than leaving a field blank. Never leave a field empty.\n- Match the company's saved brand voice in the wording.\n- Output ONLY the JSON object. No markdown code fences, no explanation, no text before or after it."
+        }
+      },
+      "id": "f5844f28-a1eb-4997-bdf2-c81bd9bbbb86",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2016,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "id": "b9ff9581-c3ae-45e9-94ef-11c4d4e9b219",
+      "name": "Anthropic Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        2016,
+        464
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPIC_API_CREDENTIAL_ID",
+          "name": "anthropicApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://slides.googleapis.com/v1/presentations/{{ $json.presentationId }}:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSlidesOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ requests: $json.requests }) }}",
+        "options": {}
+      },
+      "id": "0f521698-cf3d-4364-b22a-b4f6695027ed",
+      "name": "Update Slide Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        304
+      ],
+      "credentials": {
+        "googleSlidesOAuth2Api": {
+          "id": "YOUR_GOOGLE_SLIDES_OAUTH2_API_CREDENTIAL_ID",
+          "name": "googleSlidesOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.presentationId }}/export?mimeType=application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "3307ad9f-92e5-46e5-a4b0-e9abc27b2893",
+      "name": "Export as PPTX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2848,
+        304
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLE_DRIVE_OAUTH2_API_CREDENTIAL_ID",
+          "name": "googleDriveOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "id": "54ea0d26-9b6c-4957-8fa8-399dbecd8a7a",
+      "name": "Send Presentation File",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3056,
+        304
+      ],
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_API_CREDENTIAL_ID",
+          "name": "telegramApi credential"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Company_Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update_Company_Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Company_Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Strip_Presentation_Marker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get_Company_Data_Verify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Company_Data_Verify": {
+      "main": [
+        [
+          {
+            "node": "Verifier Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifier Agent": {
+      "main": [
+        [
+          {
+            "node": "proposal.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wants Presentation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Verifier Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "proposal.txt": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace text in a presentation": {
+      "main": [
+        []
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strip_Presentation_Marker": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wants Presentation?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update Slide Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Slide Text": {
+      "main": [
+        [
+          {
+            "node": "Export as PPTX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export as PPTX": {
+      "main": [
+        [
+          {
+            "node": "Send Presentation File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateId": "ready-to-run-ai-workflow",
+    "templateCredsSetupCompleted": true
+  }
+}
